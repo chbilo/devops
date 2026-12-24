@@ -1,7 +1,7 @@
-writing{variant="standard" id="63821"}
+
 name: Build and Push Docker Image
 
-on:
+'on':
   push:
     branches:
       - main
@@ -11,11 +11,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # שלב ראשון: משיכת קוד המקור
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # שלב שני: התחברות ל-Docker Hub
       - name: Login to Docker Hub
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -25,8 +23,7 @@ jobs:
             --username "$DOCKERHUB_USERNAME" \
             --password-stdin
 
-      # שלב שלישי: חילוץ מטא-דאטה
-      - name: Extract metadata (tags, labels)
+      - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
@@ -35,7 +32,6 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
-      # שלב רביעי: בנייה ודחיפה
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
