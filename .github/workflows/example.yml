@@ -26,7 +26,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app # החליפי את my-node-app בשם הרצוי ל-Image
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/devops # החליפי את my-node-app בשם הרצוי ל-Image
           tags: |
             type=raw,value=latest
             type=sha,format=short
