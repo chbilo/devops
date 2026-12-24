@@ -1,72 +1,49 @@
-
 name: Build and Push Docker Image
 
-'on':
+on:
   push:
     branches:
-      - main
+      - main       # שם הענף שעליו רוצים להפעיל את התהליך (למשל main או master)
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-      # שלב 1: משיכת הקוד
+      # שלב ראשון: משיכת קוד המקור
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # שלב 2: בדיקת Secrets
-      - name: Check Docker credentials
-        env:
-          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          if [ -z "$DOCKER_USER" ]; then
-            echo "ERROR: Docker username is empty"
-            exit 1
-          fi
+      # שלב שני: התחברות ל-Docker Hub
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-          if [ -z "$DOCKER_TOKEN" ]; then
-            echo "ERROR: Docker token is empty"
-            exit 1
-          fi
-
-          echo "Docker username and token are present"
-          echo "Username length: ${#DOCKER_USER}"
-          echo "Token length: ${#DOCKER_TOKEN}"
-
-      # שלב 3: Check Docker Hub connectivity
-      - name: Check Docker Hub connectivity
-        run: |
-          curl -sS -D /tmp/docker-headers.txt -o /dev/null https://registry-1.docker.io/v2/
-          grep -iE '^(HTTP/|www-authenticate:)' /tmp/docker-headers.txt
-
-      # שלב 4: התחברות ל-Docker Hub
-      - name: Login to Docker Hub
-        env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          printf '%s' "$DOCKERHUB_TOKEN" | docker login \
-            --username "$DOCKERHUB_USERNAME" \
-            --password-stdin
-
-      # שלב 5: יצירת תגיות ל-Image
-      - name: Extract metadata
+      # שלב שלישי: חילוץ מטא-דאטה (תגיות) לקונטיינר לפי הקומיט והענף
+      - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/devops
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app # החליפי את my-node-app בשם הרצוי ל-Image
           tags: |
             type=raw,value=latest
             type=sha,format=short
 
-      # שלב 5: בנייה והעלאה ל-Docker Hub
-      - name: Build and push Docker image
+      # שלב רביעי: בנייה ודחיפה של ה-Image
+      - name: Build and push API Docker image
         uses: docker/build-push-action@v5
         with:
-          context: .
-          file: ./Dockerfile
+          context: ./app/api
+          file: ./app/api/Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-api:latest
+
+      - name: Build and push WEB Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/web
+          file: ./app/web/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-web:latest
