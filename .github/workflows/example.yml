@@ -35,7 +35,13 @@ jobs:
           echo "Username length: ${#DOCKER_USER}"
           echo "Token length: ${#DOCKER_TOKEN}"
 
-      # שלב 3: התחברות ל-Docker Hub
+      # שלב 3: Check Docker Hub connectivity
+      - name: Check Docker Hub connectivity
+        run: |
+          curl -sS -D /tmp/docker-headers.txt -o /dev/null https://registry-1.docker.io/v2/
+          grep -iE '^(HTTP/|www-authenticate:)' /tmp/docker-headers.txt
+
+      # שלב 4: התחברות ל-Docker Hub
       - name: Login to Docker Hub
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -45,7 +51,7 @@ jobs:
             --username "$DOCKERHUB_USERNAME" \
             --password-stdin
 
-      # שלב 4: יצירת תגיות ל-Image
+      # שלב 5: יצירת תגיות ל-Image
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
