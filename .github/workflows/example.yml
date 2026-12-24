@@ -11,9 +11,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # שלב 1: משיכת הקוד
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # שלב 2: בדיקת Secrets
+      - name: Check Docker credentials
+        env:
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKER_USER" ]; then
+            echo "ERROR: Docker username is empty"
+            exit 1
+          fi
+
+          if [ -z "$DOCKER_TOKEN" ]; then
+            echo "ERROR: Docker token is empty"
+            exit 1
+          fi
+
+          echo "Docker username and token are present"
+          echo "Username length: ${#DOCKER_USER}"
+          echo "Token length: ${#DOCKER_TOKEN}"
+
+      # שלב 3: התחברות ל-Docker Hub
       - name: Login to Docker Hub
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -23,6 +45,7 @@ jobs:
             --username "$DOCKERHUB_USERNAME" \
             --password-stdin
 
+      # שלב 4: יצירת תגיות ל-Image
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
@@ -32,6 +55,7 @@ jobs:
             type=raw,value=latest
             type=sha,format=short
 
+      # שלב 5: בנייה והעלאה ל-Docker Hub
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
