@@ -14,7 +14,7 @@ type Task = { id: number; title: string; description: string; status: 'open' | '
       <header>
         <div>
           <p class="eyebrow">DEVOPS CAPSTONE</p>
-          <h1>ניהול משימות</h1>
+          <h1>!ניהול משימות</h1>
           <p class="subtitle">יישום לדוגמה לתרגול פריסה בענן</p>
         </div>
         <span class="status" [class.bad]="error">{{ error || 'המערכת זמינה' }}</span>
